@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Launchpad | Team launch checklist</title>
+  <style>
+    :root { color-scheme: light; --ink:#203b39; --muted:#647773; --green:#126b57; --border:#dfe7e2; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#f5f7f3; color:var(--ink); font:15px/1.5 system-ui,sans-serif; }
+    button,input,select { font:inherit; }
+    button { cursor:pointer; }
+    button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible { outline:3px solid #dfac45; outline-offset:3px; }
+    .layout { display:grid; grid-template-columns:232px 1fr; min-height:100vh; }
+    aside { padding:32px 22px; border-right:1px solid var(--border); background:#fff; }
+    .brand { font-size:23px; font-weight:750; letter-spacing:-1px; }
+    .brand span { display:inline-grid; place-items:center; background:var(--green); color:#fff; border-radius:10px; width:34px; height:34px; margin-right:9px; font-size:21px; }
+    .eyebrow { text-transform:uppercase; font-size:11px; font-weight:750; letter-spacing:1.7px; color:var(--muted); }
+    nav { display:grid; gap:8px; margin:30px 0; }
+    nav a { padding:12px; text-decoration:none; color:var(--ink); border-radius:8px; }
+    nav a:hover { background:#eef5ef; }
+    .sidebar-note { margin-top:48px; padding:16px; background:#f2f6ef; border-radius:12px; font-size:13px; color:var(--muted); }
+    main { width:100%; max-width:1230px; margin:auto; padding:32px 48px 64px; }
+    header,.toolbar,.section-head,.task,.summary-top { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    header { padding-bottom:24px; border-bottom:1px solid var(--border); }
+    .pill { padding:5px 12px; background:#e6efe4; color:var(--green); border-radius:30px; font-size:12px; font-weight:650; }
+    h1 { font-size:38px; letter-spacing:-1.5px; margin:28px 0 6px; }
+    p { margin:6px 0; }
+    .subtitle { color:var(--muted); }
+    .button { padding:9px 15px; border:1px solid var(--border); border-radius:8px; background:white; color:var(--ink); font-weight:600; }
+    .primary { background:var(--green); border-color:var(--green); color:white; }
+    .summary { margin:28px 0; padding:24px; background:#eaf1e6; border:1px solid #dbe6d4; border-radius:14px; }
+    .summary strong { font-size:25px; letter-spacing:-.6px; }
+    progress { display:block; width:100%; height:10px; margin:16px 0 10px; accent-color:var(--green); border:0; border-radius:20px; overflow:hidden; }
+    progress::-webkit-progress-bar { background:#d3dfcf; }
+    progress::-webkit-progress-value { background:var(--green); border-radius:20px; }
+    .summary small { color:var(--muted); }
+    .toolbar { margin:24px 0 18px; }
+    .toolbar label { color:var(--muted); font-size:13px; }
+    select { background:white; border:1px solid var(--border); border-radius:7px; padding:7px; color:var(--ink); }
+    .section { margin-bottom:18px; background:white; border:1px solid var(--border); border-radius:12px; overflow:hidden; scroll-margin-top:20px; }
+    .section-head { padding:19px 22px; border-bottom:1px solid var(--border); }
+    .section-title { display:flex; gap:13px; align-items:center; }
+    .number { display:grid; place-items:center; width:35px; height:35px; background:#f0f4ee; border-radius:10px; font-size:13px; color:var(--green); font-weight:750; }
+    h2 { font-size:17px; margin:0; }
+    .section-head small { color:var(--muted); font-size:12px; }
+    .add { border:0; background:transparent; color:var(--green); font-size:13px; font-weight:650; padding:8px; }
+    .task { padding:14px 22px; border-bottom:1px solid #edf0eb; gap:12px; }
+    .task:last-child { border:0; }
+    .task input[type=checkbox] { width:19px; height:19px; accent-color:var(--green); flex-shrink:0; cursor:pointer; }
+    .task-name { flex:1; min-width:100px; border:1px solid transparent; padding:5px; border-radius:5px; background:transparent; color:var(--ink); }
+    .task-name:hover,.task-name:focus { border-color:var(--border); }
+    .done .task-name { text-decoration:line-through; color:var(--muted); }
+    .owner,.date { font-size:12px; background:#f8faf6; border:1px solid var(--border); border-radius:6px; padding:6px; color:var(--muted); }
+    .owner { width:110px; }
+    .date { width:135px; }
+    .remove { border:0; background:transparent; color:#81918a; border-radius:5px; padding:5px 8px; font-size:20px; }
+    .remove:hover { background:#fff0ee; color:#ad332d; }
+    .empty { padding:20px 22px; color:var(--muted); font-size:13px; }
+    #notice { color:var(--muted); font-size:12px; margin-top:20px; }
+    #notice.error { color:#ae3028; background:#fff0ee; padding:12px; border-radius:8px; }
+    .footer { color:var(--muted); font-size:12px; margin-top:8px; }
+    @media(max-width:1000px) { main { padding:25px; } .layout { grid-template-columns:190px 1fr; } .task { flex-wrap:wrap; } .task-name { flex-basis:calc(100% - 40px); } .owner { margin-left:31px; } }
+    @media(max-width:650px) { .layout { display:block; } aside { padding:18px 20px; border-bottom:1px solid var(--border); } nav,.sidebar-note,aside .eyebrow { display:none; } main { padding:20px 16px; } h1 { font-size:30px; } header { flex-wrap:wrap; } .toolbar { align-items:flex-start; } .date { width:125px; } .owner { width:100px; } .task { padding:12px; } }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <div class="brand"><span aria-hidden="true">↗</span>Launchpad</div>
+      <p class="eyebrow" style="margin-top:40px">Your workspace</p>
+      <nav aria-label="Checklist sections">
+        <a href="#planning">01 &nbsp; Planning</a>
+        <a href="#content">02 &nbsp; Content</a>
+        <a href="#approvals">03 &nbsp; Approvals</a>
+        <a href="#launch-day">04 &nbsp; Launch day</a>
+      </nav>
+      <div class="sidebar-note"><strong style="color:var(--ink)">A little structure.<br>A smoother launch.</strong><p>One place for every detail, from the first idea to go-live.</p></div>
+    </aside>
+    <main>
+      <header><div class="eyebrow">Workspace / Launch checklist</div><button class="button" id="export">Export backup</button></header>
+      <h1>Ready, set, launch.</h1>
+      <p class="subtitle">Keep the team aligned. Turn the big day into small, clear steps.</p>
+      <div class="summary">
+        <div class="summary-top"><div><div class="eyebrow">Launch readiness</div><strong id="progress-text">0% complete</strong></div><span class="pill" id="readiness">Getting started</span></div>
+        <progress id="progress" value="0" max="100" aria-label="Overall checklist completion"></progress>
+        <small id="task-count"></small>
+      </div>
+      <div class="toolbar"><strong>Your launch checklist</strong><label>Show <select id="filter"><option value="all">All tasks</option><option value="open">To do</option><option value="done">Completed</option></select></label></div>
+      <div id="sections"></div>
+      <p id="notice" role="status" aria-live="polite">Changes are saved automatically in this browser.</p>
+      <p class="footer">Local workspace only. Export a backup to share a snapshot; this app does not sync between teammates.</p>
+    </main>
+  </div>
+  <script>
+    const storageKey = 'launchpad-checklist-v1';
+    const sectionInfo = [
+      { id: 'planning', title: 'Planning', description: 'Give your launch a clear direction', tasks: ['Define launch goals and success metrics', 'Confirm the audience and launch scope', 'Set the timeline and assign responsibilities'] },
+      { id: 'content', title: 'Content', description: 'Make every touchpoint launch-ready', tasks: ['Finalize landing page copy and visuals', 'Prepare email and social announcements', 'Check links, tracking, and mobile layouts'] },
+      { id: 'approvals', title: 'Approvals', description: 'Get the right people on board', tasks: ['Collect stakeholder feedback', 'Get brand and legal sign-off', 'Confirm the final go / no-go decision'] },
+      { id: 'launch-day', title: 'Launch day', description: 'Go live with confidence', tasks: ['Publish the launch page and announcements', 'Run a live smoke test', 'Monitor results and share a team update'] }
+    ];
+    let nextId = 0;
+    let tasks = sectionInfo.flatMap(section => section.tasks.map(title => ({ id: String(++nextId), section: section.id, title, owner: '', due: '', done: false })));
+    let storageFailed = false;
+    const notice = document.getElementById('notice');
+    function reportError(message, error) {
+      console.error(message, error);
+      notice.textContent = message;
+      notice.classList.add('error');
+    }
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (raw !== null) {
+        const saved = JSON.parse(raw);
+        const ids = new Set();
+        if (!Array.isArray(saved) || !saved.every(task => {
+          if (!task || typeof task.id !== 'string' || !task.id || ids.has(task.id) ||
+              !sectionInfo.some(section => section.id === task.section) ||
+              typeof task.title !== 'string' || typeof task.owner !== 'string' ||
+              typeof task.due !== 'string' || typeof task.done !== 'boolean' ||
+              (task.due !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(task.due))) return false;
+          ids.add(task.id);
+          return true;
+        })) throw new Error('Invalid saved checklist');
+        tasks = saved;
+      }
+    } catch (error) {
+      storageFailed = true;
+      reportError('Saved progress could not be loaded. Starter tasks are shown; export a backup before leaving. Existing saved data will not be overwritten.', error);
+    }
+    function persist() {
+      if (storageFailed) return;
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(tasks));
+        notice.classList.remove('error');
+        notice.textContent = 'Saved in this browser. ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      } catch (error) {
+        reportError('Changes could not be saved. Export a backup before leaving this page.', error);
+      }
+    }
+    function updateProgress() {
+      const completed = tasks.filter(task => task.done).length;
+      const percent = tasks.length ? Math.round(completed / tasks.length * 100) : 0;
+      document.getElementById('progress').value = percent;
+      document.getElementById('progress-text').textContent = percent + '% complete';
+      document.getElementById('task-count').textContent = completed + ' of ' + tasks.length + ' tasks complete' + (tasks.length ? ' · ' + (tasks.length - completed) + ' left to go' : ' · Add a task to get started');
+      document.getElementById('readiness').textContent = tasks.length && completed === tasks.length ? 'Checklist complete' : completed ? 'Making progress' : 'Getting started';
+      sectionInfo.forEach(section => {
+        const group = tasks.filter(task => task.section === section.id);
+        document.getElementById(section.id + '-count').textContent = group.filter(task => task.done).length + '/' + group.length;
+      });
+    }
+    function field(task, property, type, className, label) {
+      const input = document.createElement('input');
+      input.type = type;
+      input.className = className;
+      input.value = task[property];
+      input.setAttribute('aria-label', label);
+      if (property === 'title') input.maxLength = 240;
+      if (property === 'owner') { input.placeholder = 'Add owner'; input.maxLength = 80; }
+      input.addEventListener('input', () => { task[property] = input.value; persist(); });
+      return input;
+    }
+    function render() {
+      const container = document.getElementById('sections');
+      container.replaceChildren();
+      const filter = document.getElementById('filter').value;
+      sectionInfo.forEach((section, index) => {
+        const card = document.createElement('section');
+        card.className = 'section';
+        card.id = section.id;
+        card.setAttribute('aria-labelledby', section.id + '-title');
+        card.innerHTML = '<div class="section-head"><div class="section-title"><span class="number">0' + (index + 1) + '</span><div><h2 id="' + section.id + '-title">' + section.title + ' <small id="' + section.id + '-count"></small></h2><small>' + section.description + '</small></div></div><button class="add">+ Add task</button></div>';
+        card.querySelector('.add').addEventListener('click', () => {
+          const task = { id: crypto.randomUUID(), section: section.id, title: '', owner: '', due: '', done: false };
+          tasks.push(task);
+          document.getElementById('filter').value = 'all';
+          persist();
+          render();
+          document.getElementById('task-' + task.id).querySelector('.task-name').focus();
+        });
+        const visible = tasks.filter(task => task.section === section.id && (filter === 'all' || (filter === 'done' ? task.done : !task.done)));
+        visible.forEach(task => {
+          const row = document.createElement('div');
+          row.className = 'task' + (task.done ? ' done' : '');
+          row.id = 'task-' + task.id;
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.checked = task.done;
+          checkbox.setAttribute('aria-label', 'Complete task: ' + (task.title || 'Untitled task'));
+          checkbox.addEventListener('change', () => {
+            task.done = checkbox.checked;
+            persist();
+            if (filter === 'all') { row.classList.toggle('done', task.done); updateProgress(); }
+            else render();
+          });
+          const titleInput = field(task, 'title', 'text', 'task-name', 'Task name');
+          titleInput.placeholder = 'Describe the task';
+          titleInput.addEventListener('input', () => checkbox.setAttribute('aria-label', 'Complete task: ' + (task.title || 'Untitled task')));
+          const remove = document.createElement('button');
+          remove.className = 'remove';
+          remove.textContent = '×';
+          remove.setAttribute('aria-label', 'Delete task');
+          remove.addEventListener('click', () => {
+            if (!confirm('Delete "' + (task.title || 'Untitled task') + '"?')) return;
+            tasks = tasks.filter(item => item.id !== task.id);
+            persist();
+            render();
+            document.getElementById(section.id).querySelector('.add').focus();
+          });
+          row.append(checkbox, titleInput, field(task, 'owner', 'text', 'owner', 'Task owner'), field(task, 'due', 'date', 'date', 'Task due date'), remove);
+          card.append(row);
+        });
+        if (!visible.length) {
+          const empty = document.createElement('p');
+          empty.className = 'empty';
+          empty.textContent = 'No tasks in this view.';
+          card.append(empty);
+        }
+        container.append(card);
+      });
+      updateProgress();
+    }
+    document.getElementById('filter').addEventListener('change', render);
+    document.getElementById('export').addEventListener('click', () => {
+      try {
+        const blob = new Blob([JSON.stringify({ app: 'Launchpad', version: 1, exportedAt: new Date().toISOString(), tasks }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'team-launch-checklist.json';
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        if (!notice.classList.contains('error')) notice.textContent = 'Backup download requested. Check your downloads; if the preview blocks it, open the local HTML file to export.';
+      } catch (error) {
+        reportError('Backup export failed. Please try opening the HTML file in your local browser.', error);
+      }
+    });
+    render();
+  </script>
+</body>
+</html>
